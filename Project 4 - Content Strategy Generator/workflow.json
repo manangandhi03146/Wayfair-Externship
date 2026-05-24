@@ -1,0 +1,243 @@
+{
+  "name": "Project 4",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "b8b4c8d3-72bc-4c62-83bf-33df219b1b64",
+        "formTitle": "Project 4: Upload Your Reports",
+        "formDescription": "Upload your Project 2 (Market Analysis) and Project 3 (Competitor Analysis) HTML reports to generate a comprehensive content strategy.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product Category",
+              "placeholder": "e.g., Area Rug, Table Lamp, Throw Pillow",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Focus Area",
+              "placeholder": "e.g., Natural & Sustainable, Modern Minimalist"
+            },
+            {
+              "fieldLabel": "P2 Market Analysis Report",
+              "fieldType": "file",
+              "acceptFileTypes": ".html",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "P3 Competitor Analysis Report",
+              "fieldType": "file",
+              "acceptFileTypes": ".html",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        -80,
+        32
+      ],
+      "id": "f3af476d-3d62-4ba9-bd81-d49ae771fb9a",
+      "name": "Upload Form"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst form = items[0].json;\n\nconst category = form['Product Category'] || form.category || 'Area Rug';\nconst focus = form['Focus Area'] || form.focus || '';\n\nlet p2Content = '';\nif (form['P2 Market Analysis Report']) {\n  const p2Data = form['P2 Market Analysis Report'];\n  if (typeof p2Data === 'string') {\n    p2Content = p2Data;\n  } else if (p2Data.data) {\n    p2Content = Buffer.from(p2Data.data, 'base64').toString('utf8');\n  }\n}\n\nlet p3Content = '';\nif (form['P3 Competitor Analysis Report']) {\n  const p3Data = form['P3 Competitor Analysis Report'];\n  if (typeof p3Data === 'string') {\n    p3Content = p3Data;\n  } else if (p3Data.data) {\n    p3Content = Buffer.from(p3Data.data, 'base64').toString('utf8');\n  }\n}\n\nconst stripHtml = (html) => {\n  return html\n    .replace(/<script[^>]*>[\\s\\S]*?<\\/script>/gi, '')\n    .replace(/<style[^>]*>[\\s\\S]*?<\\/style>/gi, '')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n};\n\nconst p2Text = stripHtml(p2Content).slice(0, 15000);\nconst p3Text = stripHtml(p3Content).slice(0, 15000);\n\nreturn [{\n  json: {\n    category,\n    focus,\n    p2_content: p2Text,\n    p3_content: p3Text\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        32
+      ],
+      "id": "3fa579dc-a532-41cc-910f-d642276c5a5c",
+      "name": "Extract Files"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are a senior content strategist for Wayfair.\n\nCreate a COMPREHENSIVE, EXECUTION-READY content strategy report based ONLY on the uploaded Project 2 and Project 3 reports.\n\nCategory: {{ $json.category }}\nFocus Area: {{ $json.focus }}\n\n=== PROJECT 2 (Market Analysis) ===\n{{ $json.p2_content }}\n\n=== PROJECT 3 (Competitor Analysis) ===\n{{ $json.p3_content }}\n\n=== STRATEGIC GOAL ===\nProduce a report that feels unmistakably Wayfair: helpful, design-savvy, optimistic, polished, and accessible. The report should turn research into clear content recommendations that a marketing team could actually use.\n\n=== NON-NEGOTIABLE RULES ===\n1. Use ONLY information supported by the P2 and P3 inputs.\n2. NEVER invent numbers, competitor facts, price ranges, growth rates, or customer behavior claims.\n3. If a detail is not available in the inputs, say \"Not provided in P2/P3\" instead of guessing.\n4. Every metric and competitive claim must include a short source reference such as \"P2 trend summary\" or \"P3 competitor reviews\".\n5. Make the writing specific and actionable, not generic or overly academic.\n6. Return VALID JSON ONLY. Do not include markdown fences or extra commentary.\n\n=== WAYFAIR VOICE GUIDE ===\n- Sound like a trusted home expert, not a luxury magazine and not a dry consultant\n- Be warm, clear, practical, and trend-aware\n- Balance inspiration with utility\n- Avoid buzzword-heavy corporate language\n- Recommendations should feel shopper-centered and brand-appropriate\n\nRespond with this EXACT JSON structure:\n{\n  \"brand_voice\": {\n    \"tone_words\": [\"word1\", \"word2\", \"word3\", \"word4\"],\n    \"editorial_guardrails\": [\"guardrail 1\", \"guardrail 2\", \"guardrail 3\", \"guardrail 4\"]\n  },\n  \"target_persona\": {\n    \"name\": \"Persona name\",\n    \"profile\": \"2-3 sentence description\",\n    \"needs\": [\"need 1\", \"need 2\", \"need 3\"],\n    \"motivations\": [\"motivation 1\", \"motivation 2\", \"motivation 3\"],\n    \"barriers\": [\"barrier 1\", \"barrier 2\", \"barrier 3\"]\n  },\n  \"key_metrics\": [\n    {\"value\": \"metric\", \"label\": \"label\", \"source\": \"P2 or P3\", \"source_ref\": \"short source note\"},\n    {\"value\": \"metric\", \"label\": \"label\", \"source\": \"P2 or P3\", \"source_ref\": \"short source note\"},\n    {\"value\": \"metric\", \"label\": \"label\", \"source\": \"P2 or P3\", \"source_ref\": \"short source note\"},\n    {\"value\": \"metric\", \"label\": \"label\", \"source\": \"P2 or P3\", \"source_ref\": \"short source note\"}\n  ],\n  \"data_foundation\": {\n    \"p2_insights\": [\n      {\"insight\": \"Specific finding from P2\", \"source_ref\": \"short source note\"},\n      {\"insight\": \"Specific finding from P2\", \"source_ref\": \"short source note\"},\n      {\"insight\": \"Specific finding from P2\", \"source_ref\": \"short source note\"},\n      {\"insight\": \"Specific finding from P2\", \"source_ref\": \"short source note\"}\n    ],\n    \"p3_insights\": [\n      {\"insight\": \"Specific finding from P3\", \"source_ref\": \"short source note\"},\n      {\"insight\": \"Specific finding from P3\", \"source_ref\": \"short source note\"},\n      {\"insight\": \"Specific finding from P3\", \"source_ref\": \"short source note\"},\n      {\"insight\": \"Specific finding from P3\", \"source_ref\": \"short source note\"}\n    ]\n  },\n  \"executive_summary\": \"2-3 paragraph overview connecting market opportunity, audience, and content strategy\",\n  \"strategic_positioning\": {\n    \"audience_problem\": \"What the shopper is struggling with\",\n    \"wayfair_role\": \"How Wayfair should show up\",\n    \"value_proposition\": \"Why this content approach wins\",\n    \"proof_points\": [\"proof point 1\", \"proof point 2\", \"proof point 3\"]\n  },\n  \"content_pillars\": [\n    {\n      \"title\": \"Pillar 1\",\n      \"why_it_matters\": \"Why this pillar matters\",\n      \"supporting_data\": \"Specific data-backed reason\",\n      \"recommended_formats\": [\"format 1\", \"format 2\", \"format 3\"]\n    },\n    {\n      \"title\": \"Pillar 2\",\n      \"why_it_matters\": \"Why this pillar matters\",\n      \"supporting_data\": \"Specific data-backed reason\",\n      \"recommended_formats\": [\"format 1\", \"format 2\", \"format 3\"]\n    },\n    {\n      \"title\": \"Pillar 3\",\n      \"why_it_matters\": \"Why this pillar matters\",\n      \"supporting_data\": \"Specific data-backed reason\",\n      \"recommended_formats\": [\"format 1\", \"format 2\", \"format 3\"]\n    }\n  ],\n  \"content_ideas\": [\n    {\n      \"type\": \"Blog Post\",\n      \"title\": \"Idea title\",\n      \"description\": \"1-2 sentence description\",\n      \"data_connection\": \"What report finding this is based on\",\n      \"primary_channel\": \"Primary channel\",\n      \"persona_stage\": \"Awareness, Consideration, or Conversion\",\n      \"seo_keywords\": [\"kw1\", \"kw2\"],\n      \"source_ref\": \"short source note\"\n    },\n    {\n      \"type\": \"Instagram Carousel\",\n      \"title\": \"Idea title\",\n      \"description\": \"1-2 sentence description\",\n      \"data_connection\": \"What report finding this is based on\",\n      \"primary_channel\": \"Primary channel\",\n      \"persona_stage\": \"Awareness, Consideration, or Conversion\",\n      \"seo_keywords\": [\"kw1\", \"kw2\"],\n      \"source_ref\": \"short source note\"\n    },\n    {\n      \"type\": \"Video\",\n      \"title\": \"Idea title\",\n      \"description\": \"1-2 sentence description\",\n      \"data_connection\": \"What report finding this is based on\",\n      \"primary_channel\": \"Primary channel\",\n      \"persona_stage\": \"Awareness, Consideration, or Conversion\",\n      \"seo_keywords\": [\"kw1\", \"kw2\"],\n      \"source_ref\": \"short source note\"\n    },\n    {\n      \"type\": \"Pinterest Pin\",\n      \"title\": \"Idea title\",\n      \"description\": \"1-2 sentence description\",\n      \"data_connection\": \"What report finding this is based on\",\n      \"primary_channel\": \"Primary channel\",\n      \"persona_stage\": \"Awareness, Consideration, or Conversion\",\n      \"seo_keywords\": [\"kw1\", \"kw2\"],\n      \"source_ref\": \"short source note\"\n    },\n    {\n      \"type\": \"Buying Guide\",\n      \"title\": \"Idea title\",\n      \"description\": \"1-2 sentence description\",\n      \"data_connection\": \"What report finding this is based on\",\n      \"primary_channel\": \"Primary channel\",\n      \"persona_stage\": \"Awareness, Consideration, or Conversion\",\n      \"seo_keywords\": [\"kw1\", \"kw2\"],\n      \"source_ref\": \"short source note\"\n    },\n    {\n      \"type\": \"Email Series\",\n      \"title\": \"Idea title\",\n      \"description\": \"1-2 sentence description\",\n      \"data_connection\": \"What report finding this is based on\",\n      \"primary_channel\": \"Primary channel\",\n      \"persona_stage\": \"Awareness, Consideration, or Conversion\",\n      \"seo_keywords\": [],\n      \"source_ref\": \"short source note\"\n    }\n  ],\n  \"social_captions\": {\n    \"instagram\": [{\"caption\": \"...\", \"hashtags\": [\"#tag1\", \"#tag2\"]}, {\"caption\": \"...\", \"hashtags\": [\"#tag1\"]}],\n    \"pinterest\": [{\"title\": \"...\", \"description\": \"...\"}],\n    \"facebook\": [{\"post\": \"...\"}],\n    \"tiktok\": [{\"hook\": \"...\", \"script\": \"...\"}]\n  },\n  \"campaigns\": [\n    {\n      \"name\": \"Campaign Name 1\",\n      \"tagline\": \"Tagline\",\n      \"description\": \"2-3 sentence overview\",\n      \"details\": {\n        \"content_pillars\": \"...\",\n        \"format\": \"...\",\n        \"competitive_angle\": \"...\",\n        \"seo_opportunity\": \"...\"\n      }\n    },\n    {\n      \"name\": \"Campaign Name 2\",\n      \"tagline\": \"Tagline\",\n      \"description\": \"2-3 sentence overview\",\n      \"details\": {\n        \"content_pillars\": \"...\",\n        \"format\": \"...\",\n        \"competitive_angle\": \"...\",\n        \"timing\": \"...\"\n      }\n    },\n    {\n      \"name\": \"Campaign Name 3\",\n      \"tagline\": \"Tagline\",\n      \"description\": \"2-3 sentence overview\",\n      \"details\": {\n        \"content_pillars\": \"...\",\n        \"format\": \"...\",\n        \"cross_sell\": \"...\",\n        \"micro_segment\": \"...\"\n      }\n    }\n  ],\n  \"email_subjects\": [\n    {\"icon\": \"\ud83c\udf3f\", \"subject\": \"Subject line\", \"open_rate\": \"high or medium\", \"why_it_works\": \"short reason\"},\n    {\"icon\": \"\u2728\", \"subject\": \"Subject line\", \"open_rate\": \"high or medium\", \"why_it_works\": \"short reason\"},\n    {\"icon\": \"\ud83c\udfe0\", \"subject\": \"Subject line\", \"open_rate\": \"high or medium\", \"why_it_works\": \"short reason\"},\n    {\"icon\": \"\ud83c\udf0a\", \"subject\": \"Subject line\", \"open_rate\": \"high or medium\", \"why_it_works\": \"short reason\"},\n    {\"icon\": \"\ud83d\udca1\", \"subject\": \"Subject line\", \"open_rate\": \"high or medium\", \"why_it_works\": \"short reason\"},\n    {\"icon\": \"\ud83c\udfaf\", \"subject\": \"Subject line\", \"open_rate\": \"high or medium\", \"why_it_works\": \"short reason\"}\n  ],\n  \"competitive_angles\": [\n    {\n      \"title\": \"Angle title\",\n      \"competitor_gap\": \"What competitors are missing\",\n      \"wayfair_opportunity\": \"How Wayfair should respond\",\n      \"source_ref\": \"short source note\"\n    },\n    {\n      \"title\": \"Angle title\",\n      \"competitor_gap\": \"What competitors are missing\",\n      \"wayfair_opportunity\": \"How Wayfair should respond\",\n      \"source_ref\": \"short source note\"\n    },\n    {\n      \"title\": \"Angle title\",\n      \"competitor_gap\": \"What competitors are missing\",\n      \"wayfair_opportunity\": \"How Wayfair should respond\",\n      \"source_ref\": \"short source note\"\n    }\n  ],\n  \"rollout_plan\": [\n    {\n      \"phase\": \"Weeks 1-2\",\n      \"focus\": \"Primary focus\",\n      \"deliverables\": [\"deliverable 1\", \"deliverable 2\", \"deliverable 3\"],\n      \"goal\": \"What this phase should achieve\"\n    },\n    {\n      \"phase\": \"Weeks 3-4\",\n      \"focus\": \"Primary focus\",\n      \"deliverables\": [\"deliverable 1\", \"deliverable 2\", \"deliverable 3\"],\n      \"goal\": \"What this phase should achieve\"\n    },\n    {\n      \"phase\": \"Weeks 5-6\",\n      \"focus\": \"Primary focus\",\n      \"deliverables\": [\"deliverable 1\", \"deliverable 2\", \"deliverable 3\"],\n      \"goal\": \"What this phase should achieve\"\n    }\n  ],\n  \"content_priorities\": [\n    {\"priority\": 1, \"title\": \"First priority action\", \"rationale\": \"Why this matters first\", \"owner\": \"Team or role\"},\n    {\"priority\": 2, \"title\": \"Second priority action\", \"rationale\": \"Why this matters second\", \"owner\": \"Team or role\"},\n    {\"priority\": 3, \"title\": \"Third priority action\", \"rationale\": \"Why this matters third\", \"owner\": \"Team or role\"},\n    {\"priority\": 4, \"title\": \"Fourth priority action\", \"rationale\": \"Why this matters fourth\", \"owner\": \"Team or role\"}\n  ],\n  \"quality_checks\": {\n    \"data_integrity\": \"One sentence confirming claims are grounded in P2/P3 or noting missing data\",\n    \"brand_fit\": \"One sentence explaining why this feels on-brand for Wayfair\",\n    \"execution_readiness\": \"One sentence explaining how ready this is for a team to use\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        400,
+        32
+      ],
+      "id": "9bc767ab-8702-4df5-9d27-fbb0ebd59c51",
+      "name": "AI Content"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nlet raw = (input.output || input.text || JSON.stringify(input)).replace(/```json|```/gi, '').trim();\n\nconst match = raw.match(/\\{[\\s\\S]*\\}/);\nif (match) raw = match[0];\n\nconst cleanJsonString = (value) => {\n  return String(value || '')\n    .replace(/[\\u0000-\\u0019]+/g, ' ')\n    .replace(/,\\s*([}\\]])/g, '$1')\n    .trim();\n};\n\nlet parseStatus = 'ok';\nlet parseMessage = 'Parsed successfully';\nlet content = null;\nlet parseError = null;\n\ntry {\n  content = JSON.parse(cleanJsonString(raw));\n} catch (e) {\n  parseStatus = 'warning';\n  parseMessage = 'Model output could not be parsed as valid JSON. No placeholder strategy was injected.';\n  parseError = e.message;\n  content = {\n    brand_voice: {\n      tone_words: [],\n      editorial_guardrails: []\n    },\n    target_persona: {\n      name: 'Needs regeneration',\n      profile: 'The AI response did not parse correctly. Re-run the workflow to generate a clean strategy report.',\n      needs: [],\n      motivations: [],\n      barriers: []\n    },\n    key_metrics: [],\n    data_foundation: {\n      p2_insights: [],\n      p3_insights: []\n    },\n    executive_summary: 'The AI response could not be parsed into the expected JSON format. This report intentionally avoids filling in sample numbers or fabricated strategy content.',\n    strategic_positioning: {\n      audience_problem: 'Unavailable due to parse issue',\n      wayfair_role: 'Unavailable due to parse issue',\n      value_proposition: 'Unavailable due to parse issue',\n      proof_points: []\n    },\n    content_pillars: [],\n    content_ideas: [],\n    social_captions: {\n      instagram: [],\n      pinterest: [],\n      facebook: [],\n      tiktok: []\n    },\n    campaigns: [],\n    email_subjects: [],\n    competitive_angles: [],\n    rollout_plan: [],\n    content_priorities: [],\n    quality_checks: {\n      data_integrity: 'Warning: the model output did not parse, so no unsupported fallback data was inserted.',\n      brand_fit: 'Needs regeneration after parse issue.',\n      execution_readiness: 'Not ready until the JSON output is regenerated successfully.'\n    }\n  };\n}\n\nconst normalizeInsight = (item) => {\n  if (typeof item === 'string') return { insight: item, source_ref: 'Not labeled' };\n  return {\n    insight: item?.insight || '',\n    source_ref: item?.source_ref || 'Not labeled'\n  };\n};\n\ncontent.brand_voice = content.brand_voice || { tone_words: [], editorial_guardrails: [] };\ncontent.target_persona = content.target_persona || { name: '', profile: '', needs: [], motivations: [], barriers: [] };\ncontent.key_metrics = Array.isArray(content.key_metrics) ? content.key_metrics.map(m => ({\n  value: m?.value || 'Not provided in P2/P3',\n  label: m?.label || 'Unlabeled metric',\n  source: m?.source || 'Unknown',\n  source_ref: m?.source_ref || 'Not labeled'\n})) : [];\ncontent.data_foundation = content.data_foundation || { p2_insights: [], p3_insights: [] };\ncontent.data_foundation.p2_insights = Array.isArray(content.data_foundation.p2_insights) ? content.data_foundation.p2_insights.map(normalizeInsight) : [];\ncontent.data_foundation.p3_insights = Array.isArray(content.data_foundation.p3_insights) ? content.data_foundation.p3_insights.map(normalizeInsight) : [];\ncontent.strategic_positioning = content.strategic_positioning || { audience_problem: '', wayfair_role: '', value_proposition: '', proof_points: [] };\ncontent.content_pillars = Array.isArray(content.content_pillars) ? content.content_pillars : [];\ncontent.content_ideas = Array.isArray(content.content_ideas) ? content.content_ideas : [];\ncontent.social_captions = content.social_captions || { instagram: [], pinterest: [], facebook: [], tiktok: [] };\ncontent.campaigns = Array.isArray(content.campaigns) ? content.campaigns : [];\ncontent.email_subjects = Array.isArray(content.email_subjects) ? content.email_subjects : [];\ncontent.competitive_angles = Array.isArray(content.competitive_angles) ? content.competitive_angles : [];\ncontent.rollout_plan = Array.isArray(content.rollout_plan) ? content.rollout_plan : [];\ncontent.content_priorities = Array.isArray(content.content_priorities) ? content.content_priorities : [];\ncontent.quality_checks = content.quality_checks || {\n  data_integrity: 'Not provided',\n  brand_fit: 'Not provided',\n  execution_readiness: 'Not provided'\n};\n\nconst category = input.category || 'Area Rug';\nconst focus = input.focus || '';\n\nreturn [{\n  json: {\n    content,\n    category,\n    focus,\n    parse_meta: {\n      status: parseStatus,\n      message: parseMessage,\n      error: parseError\n    }\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        32
+      ],
+      "id": "1f37318b-5d7f-4c4f-b325-89f66d55602d",
+      "name": "Parse Content"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst c = data.content || {};\nconst category = data.category || 'Area Rug';\nconst focus = data.focus || '';\nconst parseMeta = data.parse_meta || { status: 'ok', message: '' };\nconst today = new Date().toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'});\nconst esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst toTitle = (s) => String(s || '').replace(/_/g, ' ').replace(/\\b\\w/g, ch => ch.toUpperCase());\n\nconst metrics = Array.isArray(c.key_metrics) ? c.key_metrics : [];\nconst p2Insights = Array.isArray(c?.data_foundation?.p2_insights) ? c.data_foundation.p2_insights : [];\nconst p3Insights = Array.isArray(c?.data_foundation?.p3_insights) ? c.data_foundation.p3_insights : [];\nconst ideas = Array.isArray(c.content_ideas) ? c.content_ideas : [];\nconst pillars = Array.isArray(c.content_pillars) ? c.content_pillars : [];\nconst campaigns = Array.isArray(c.campaigns) ? c.campaigns : [];\nconst emails = Array.isArray(c.email_subjects) ? c.email_subjects : [];\nconst angles = Array.isArray(c.competitive_angles) ? c.competitive_angles : [];\nconst priorities = Array.isArray(c.content_priorities) ? c.content_priorities : [];\nconst rollout = Array.isArray(c.rollout_plan) ? c.rollout_plan : [];\n\nconst badge = (label, cls='') => `<span class=\"pill ${cls}\">${esc(label)}</span>`;\nconst sourceNote = (s) => s ? `<div class=\"source-note\">Source: ${esc(s)}</div>` : '';\n\nconst metricsHtml = metrics.length ? metrics.map(m => `\n  <div class=\"metric-card\">\n    <div class=\"metric-value\">${esc(m.value)}</div>\n    <div class=\"metric-label\">${esc(m.label)}</div>\n    <div class=\"metric-meta\">\n      ${badge(m.source || 'Unknown', 'source')}\n    </div>\n    ${sourceNote(m.source_ref)}\n  </div>\n`).join('') : `<div class=\"empty-state\">No metrics were parsed from the model output.</div>`;\n\nconst insightList = (items, label) => items.length ? `\n  <div class=\"two-col-card\">\n    <h3>${esc(label)}</h3>\n    <ul class=\"insight-list\">\n      ${items.map(item => `<li><span>${esc(item.insight)}</span>${sourceNote(item.source_ref)}</li>`).join('')}\n    </ul>\n  </div>` : `\n  <div class=\"two-col-card\">\n    <h3>${esc(label)}</h3>\n    <div class=\"empty-state\">No insights available.</div>\n  </div>`;\n\nconst voice = c.brand_voice || {};\nconst toneWords = Array.isArray(voice.tone_words) ? voice.tone_words : [];\nconst guardrails = Array.isArray(voice.editorial_guardrails) ? voice.editorial_guardrails : [];\n\nconst brandVoiceHtml = `\n  <div class=\"brand-grid\">\n    <div class=\"info-card\">\n      <h3>Brand Voice</h3>\n      <div class=\"tag-row\">${toneWords.length ? toneWords.map(word => badge(word)).join('') : '<span class=\"muted\">No tone words provided.</span>'}</div>\n    </div>\n    <div class=\"info-card\">\n      <h3>Editorial Guardrails</h3>\n      ${guardrails.length ? `<ul class=\"simple-list\">${guardrails.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : '<div class=\"empty-state\">No guardrails provided.</div>'}\n    </div>\n  </div>\n`;\n\nconst persona = c.target_persona || {};\nconst listOrEmpty = (arr) => (Array.isArray(arr) && arr.length) ? `<ul class=\"simple-list\">${arr.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '<div class=\"empty-state\">No details provided.</div>';\n\nconst personaHtml = `\n  <div class=\"persona-card\">\n    <div class=\"persona-header\">\n      <div>\n        <div class=\"eyebrow\">Primary Audience Persona</div>\n        <h3>${esc(persona.name || 'Not provided')}</h3>\n      </div>\n    </div>\n    <p>${esc(persona.profile || 'No persona profile provided.')}</p>\n    <div class=\"brand-grid\">\n      <div class=\"info-card\"><h4>Needs</h4>${listOrEmpty(persona.needs)}</div>\n      <div class=\"info-card\"><h4>Motivations</h4>${listOrEmpty(persona.motivations)}</div>\n      <div class=\"info-card\"><h4>Barriers</h4>${listOrEmpty(persona.barriers)}</div>\n    </div>\n  </div>\n`;\n\nconst positioning = c.strategic_positioning || {};\nconst proofPoints = Array.isArray(positioning.proof_points) ? positioning.proof_points : [];\nconst positioningHtml = `\n  <div class=\"positioning-grid\">\n    <div class=\"info-card\"><h4>Audience Problem</h4><p>${esc(positioning.audience_problem || 'Not provided')}</p></div>\n    <div class=\"info-card\"><h4>Wayfair Role</h4><p>${esc(positioning.wayfair_role || 'Not provided')}</p></div>\n    <div class=\"info-card\"><h4>Value Proposition</h4><p>${esc(positioning.value_proposition || 'Not provided')}</p></div>\n    <div class=\"info-card\"><h4>Proof Points</h4>${proofPoints.length ? `<ul class=\"simple-list\">${proofPoints.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '<div class=\"empty-state\">No proof points provided.</div>'}</div>\n  </div>\n`;\n\nconst pillarsHtml = pillars.length ? pillars.map(p => `\n  <div class=\"pillar-card\">\n    <div class=\"eyebrow\">Content Pillar</div>\n    <h3>${esc(p.title)}</h3>\n    <p>${esc(p.why_it_matters)}</p>\n    <div class=\"data-tag\">Why now: ${esc(p.supporting_data || 'Not provided')}</div>\n    <div class=\"tag-row\">${Array.isArray(p.recommended_formats) && p.recommended_formats.length ? p.recommended_formats.map(f => badge(f, 'light')).join('') : '<span class=\"muted\">No formats listed.</span>'}</div>\n  </div>\n`).join('') : `<div class=\"empty-state\">No content pillars were provided.</div>`;\n\nconst ideasHtml = ideas.length ? ideas.map(i => `\n  <div class=\"idea-card\">\n    <div class=\"idea-top\">\n      ${badge(i.type || 'Content Idea', 'accent')}\n      ${badge(i.persona_stage || 'Unstaged', 'light')}\n    </div>\n    <h3>${esc(i.title)}</h3>\n    <p>${esc(i.description)}</p>\n    <div class=\"meta-row\">\n      ${badge(`Primary Channel: ${i.primary_channel || 'Not provided'}`, 'light')}\n    </div>\n    <div class=\"data-tag\">Data connection: ${esc(i.data_connection || 'Not provided')}</div>\n    ${sourceNote(i.source_ref)}\n    <div class=\"tag-row\">${Array.isArray(i.seo_keywords) && i.seo_keywords.length ? i.seo_keywords.map(k => badge(k, 'keyword')).join('') : '<span class=\"muted\">No SEO keywords listed.</span>'}</div>\n  </div>\n`).join('') : `<div class=\"empty-state\">No content ideas available.</div>`;\n\nconst social = c.social_captions || {};\nconst socialBlock = (platform, items, renderer, cls='') => items.length ? items.map(renderer).join('') : `<div class=\"social-post\"><div class=\"platform ${cls}\">${esc(platform)}</div><div class=\"empty-state\">No ${esc(platform)} content provided.</div></div>`;\nconst igHtml = socialBlock('Instagram', Array.isArray(social.instagram) ? social.instagram : [], p => `\n  <div class=\"social-post\">\n    <div class=\"platform ig\">Instagram</div>\n    <p>${esc(p.caption)}</p>\n    <div class=\"hashtags\">${Array.isArray(p.hashtags) ? p.hashtags.map(esc).join(' ') : ''}</div>\n  </div>\n`);\nconst pinHtml = socialBlock('Pinterest', Array.isArray(social.pinterest) ? social.pinterest : [], p => `\n  <div class=\"social-post\">\n    <div class=\"platform pin\">Pinterest</div>\n    <p><strong>${esc(p.title)}</strong></p>\n    <p>${esc(p.description)}</p>\n  </div>\n`);\nconst fbHtml = socialBlock('Facebook', Array.isArray(social.facebook) ? social.facebook : [], p => `\n  <div class=\"social-post\">\n    <div class=\"platform fb\">Facebook</div>\n    <p>${esc(p.post)}</p>\n  </div>\n`);\nconst ttHtml = socialBlock('TikTok', Array.isArray(social.tiktok) ? social.tiktok : [], p => `\n  <div class=\"social-post\">\n    <div class=\"platform tt\">TikTok</div>\n    <p><strong>Hook:</strong> ${esc(p.hook)}</p>\n    <p>${esc(p.script)}</p>\n  </div>\n`);\n\nconst campaignsHtml = campaigns.length ? campaigns.map(camp => `\n  <div class=\"campaign-card\">\n    <div class=\"eyebrow\">Campaign Concept</div>\n    <h3>${esc(camp.name)}</h3>\n    <div class=\"tagline\">${esc(camp.tagline)}</div>\n    <p>${esc(camp.description)}</p>\n    <div class=\"detail-grid\">\n      ${Object.entries(camp.details || {}).map(([k,v]) => `<div class=\"info-card compact\"><h4>${esc(toTitle(k))}</h4><p>${esc(v)}</p></div>`).join('')}\n    </div>\n  </div>\n`).join('') : `<div class=\"empty-state\">No campaign concepts available.</div>`;\n\nconst emailsHtml = emails.length ? emails.map(e => `\n  <div class=\"email-row\">\n    <div class=\"email-icon\">${esc(e.icon || '\ud83d\udce7')}</div>\n    <div class=\"email-main\">\n      <div class=\"email-subject\">${esc(e.subject)}</div>\n      <div class=\"email-reason\">${esc(e.why_it_works || '')}</div>\n    </div>\n    <div class=\"rate ${e.open_rate === 'high' ? 'high' : 'medium'}\">${esc((e.open_rate || 'medium').toUpperCase())}</div>\n  </div>\n`).join('') : `<div class=\"empty-state\">No email subjects available.</div>`;\n\nconst anglesHtml = angles.length ? angles.map(a => `\n  <div class=\"angle-card\">\n    <h3>${esc(a.title)}</h3>\n    <p><strong>Competitor gap:</strong> ${esc(a.competitor_gap)}</p>\n    <p><strong>Wayfair opportunity:</strong> ${esc(a.wayfair_opportunity)}</p>\n    ${sourceNote(a.source_ref)}\n  </div>\n`).join('') : `<div class=\"empty-state\">No competitive angles available.</div>`;\n\nconst rolloutHtml = rollout.length ? rollout.map(step => `\n  <div class=\"rollout-card\">\n    <div class=\"eyebrow\">${esc(step.phase)}</div>\n    <h3>${esc(step.focus)}</h3>\n    ${Array.isArray(step.deliverables) && step.deliverables.length ? `<ul class=\"simple-list\">${step.deliverables.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : '<div class=\"empty-state\">No deliverables listed.</div>'}\n    <div class=\"goal-box\"><strong>Goal:</strong> ${esc(step.goal || 'Not provided')}</div>\n  </div>\n`).join('') : `<div class=\"empty-state\">No rollout plan available.</div>`;\n\nconst prioritiesHtml = priorities.length ? priorities.map(p => `\n  <div class=\"priority-row\">\n    <div class=\"priority-num\">${esc(p.priority)}</div>\n    <div class=\"priority-body\">\n      <h3>${esc(p.title)}</h3>\n      <p>${esc(p.rationale)}</p>\n      <div class=\"owner\">Owner: ${esc(p.owner || 'Not provided')}</div>\n    </div>\n  </div>\n`).join('') : `<div class=\"empty-state\">No prioritized actions available.</div>`;\n\nconst quality = c.quality_checks || {};\nconst qualityHtml = `\n  <div class=\"quality-grid\">\n    <div class=\"info-card\"><h4>Data Integrity</h4><p>${esc(quality.data_integrity || 'Not provided')}</p></div>\n    <div class=\"info-card\"><h4>Brand Fit</h4><p>${esc(quality.brand_fit || 'Not provided')}</p></div>\n    <div class=\"info-card\"><h4>Execution Readiness</h4><p>${esc(quality.execution_readiness || 'Not provided')}</p></div>\n  </div>\n`;\n\nconst warningHtml = parseMeta.status !== 'ok' ? `\n  <section class=\"warning\">\n    <strong>Parse warning:</strong> ${esc(parseMeta.message || 'The model output could not be parsed cleanly.')}\n    ${parseMeta.error ? `<div class=\"warning-detail\">${esc(parseMeta.error)}</div>` : ''}\n  </section>` : '';\n\nconst html = `<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Wayfair Content Strategy Report | ${esc(category)}</title>\n  <style>\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body { font-family: Inter, \"Segoe UI\", Arial, sans-serif; background: #f6f7fb; color: #2a2a2a; line-height: 1.55; }\n    .container { max-width: 1180px; margin: 0 auto; padding: 24px; }\n    .header { background: linear-gradient(135deg, #7B2D8E 0%, #5A0F6B 100%); color: white; padding: 36px; border-radius: 18px; box-shadow: 0 10px 30px rgba(56, 16, 66, 0.18); margin-bottom: 22px; }\n    .header h1 { font-size: 2.3rem; margin-bottom: 10px; }\n    .subhead { font-size: 1.06rem; opacity: 0.92; margin-bottom: 18px; }\n    .meta { display: flex; flex-wrap: wrap; gap: 10px; }\n    .meta span { background: rgba(255,255,255,0.16); padding: 8px 14px; border-radius: 999px; font-size: 0.92rem; }\n\n    .warning { background: #fff6e5; color: #7c5600; border: 1px solid #f1cd7a; border-left: 5px solid #e3a100; padding: 18px 20px; border-radius: 14px; margin-bottom: 22px; }\n    .warning-detail { margin-top: 8px; font-size: 0.92rem; opacity: 0.95; }\n\n    .section { background: white; border-radius: 18px; padding: 28px; margin-bottom: 22px; box-shadow: 0 6px 24px rgba(30, 32, 37, 0.06); }\n    .section h2 { color: #5A0F6B; font-size: 1.5rem; margin-bottom: 16px; }\n    .section-intro { color: #646b79; margin-bottom: 18px; }\n    .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; color: #7B2D8E; font-size: 0.76rem; font-weight: 700; margin-bottom: 8px; }\n\n    .summary-box { background: linear-gradient(135deg, #fbf7fd 0%, #ffffff 100%); border-left: 5px solid #7B2D8E; padding: 20px; border-radius: 14px; white-space: pre-line; margin-bottom: 22px; }\n\n    .metrics-grid, .pillar-grid, .idea-grid, .brand-grid, .positioning-grid, .detail-grid, .quality-grid { display: grid; gap: 16px; }\n    .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }\n    .pillar-grid, .idea-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }\n    .brand-grid, .positioning-grid, .detail-grid, .quality-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }\n\n    .metric-card, .info-card, .pillar-card, .idea-card, .campaign-card, .rollout-card, .angle-card, .persona-card, .two-col-card { background: #fff; border: 1px solid #ebe7f0; border-radius: 16px; padding: 18px; }\n    .metric-card { background: linear-gradient(135deg, #fbf7fd 0%, #ffffff 100%); }\n    .metric-value { font-size: 2rem; font-weight: 800; color: #7B2D8E; }\n    .metric-label { font-size: 0.97rem; margin-top: 6px; font-weight: 600; }\n    .metric-meta { margin-top: 12px; }\n\n    .compact { padding: 14px; }\n    .info-card h3, .info-card h4, .pillar-card h3, .idea-card h3, .campaign-card h3, .rollout-card h3, .angle-card h3, .two-col-card h3 { color: #4f145d; margin-bottom: 10px; }\n    .persona-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }\n\n    .pill { display: inline-flex; align-items: center; gap: 6px; background: #f0e7f3; color: #6a197b; padding: 6px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; margin: 0 8px 8px 0; }\n    .pill.light { background: #f4f5f8; color: #525d6f; }\n    .pill.keyword { background: #edf2ff; color: #3558c5; }\n    .pill.accent { background: #7B2D8E; color: white; }\n    .pill.source { background: #efe4f7; color: #5A0F6B; }\n    .tag-row { margin-top: 10px; }\n\n    .source-note { margin-top: 10px; font-size: 0.82rem; color: #6c7383; }\n    .data-tag { background: #f5ebfa; color: #6d2482; border-radius: 12px; padding: 10px 12px; margin: 14px 0; font-size: 0.9rem; }\n    .goal-box { background: #f8f9fc; border-radius: 12px; padding: 12px; margin-top: 14px; }\n\n    .simple-list, .insight-list { padding-left: 18px; color: #404754; }\n    .simple-list li, .insight-list li { margin-bottom: 8px; }\n    .insight-list li { padding-bottom: 8px; border-bottom: 1px solid #f0edf4; }\n    .insight-list li:last-child { border-bottom: none; padding-bottom: 0; }\n\n    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }\n\n    .idea-top, .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }\n    .social-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }\n    .social-post { background: #f9fafc; border: 1px solid #eceef3; border-radius: 16px; padding: 16px; }\n    .platform { display: inline-block; color: white; font-size: 0.8rem; font-weight: 700; padding: 6px 10px; border-radius: 999px; margin-bottom: 12px; }\n    .ig { background: linear-gradient(45deg, #f58529, #dd2a7b); }\n    .pin { background: #e60023; }\n    .fb { background: #1877f2; }\n    .tt { background: #111; }\n    .hashtags { margin-top: 10px; color: #7B2D8E; font-size: 0.88rem; }\n\n    .tagline { color: #7B2D8E; font-style: italic; font-weight: 600; margin-bottom: 12px; }\n    .email-stack { display: grid; gap: 12px; }\n    .email-row { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; background: #fafbff; border: 1px solid #eceef6; border-radius: 14px; padding: 14px 16px; }\n    .email-icon { font-size: 1.4rem; text-align: center; }\n    .email-subject { font-weight: 700; margin-bottom: 6px; }\n    .email-reason { font-size: 0.9rem; color: #616877; }\n    .rate { font-size: 0.78rem; font-weight: 800; padding: 7px 10px; border-radius: 999px; }\n    .rate.high { background: #e8f7ed; color: #087443; }\n    .rate.medium { background: #fff1d6; color: #a96200; }\n\n    .priority-row { display: flex; gap: 16px; margin-bottom: 14px; }\n    .priority-num { width: 42px; height: 42px; border-radius: 50%; background: #7B2D8E; color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }\n    .priority-body { background: #f9fafc; border: 1px solid #eceef3; border-radius: 14px; padding: 16px; flex: 1; }\n    .owner { margin-top: 10px; color: #6b7382; font-size: 0.9rem; }\n\n    .footer { background: #2f1438; color: white; padding: 24px; border-radius: 18px; text-align: center; }\n    .footer p { opacity: 0.85; margin-top: 8px; }\n\n    .muted { color: #7a8190; font-size: 0.92rem; }\n    .empty-state { padding: 16px; border: 1px dashed #d8dce6; border-radius: 12px; color: #727a8a; background: #fbfcfe; }\n\n    @media (max-width: 800px) {\n      .two-col { grid-template-columns: 1fr; }\n      .email-row { grid-template-columns: 1fr; }\n      .priority-row { flex-direction: column; }\n      .priority-num { margin: 0 auto; }\n      .header { padding: 28px; }\n      .header h1 { font-size: 1.9rem; }\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header class=\"header\">\n      <div class=\"eyebrow\" style=\"color: rgba(255,255,255,0.82);\">Wayfair Content Strategy Generator</div>\n      <h1>Enhanced Content Strategy Report</h1>\n      <div class=\"subhead\">${esc(category)}${focus ? ' \u2022 ' + esc(focus) : ''}</div>\n      <div class=\"meta\">\n        <span>\ud83d\udcc5 ${today}</span>\n        <span>\ud83d\udcca ${metrics.length} Key Metrics</span>\n        <span>\ud83d\udca1 ${ideas.length} Content Ideas</span>\n        <span>\ud83e\udded ${pillars.length} Content Pillars</span>\n        <span>\ud83d\ude80 ${rollout.length} Rollout Phases</span>\n      </div>\n    </header>\n\n    ${warningHtml}\n\n    <section class=\"section\">\n      <h2>Executive Summary</h2>\n      <div class=\"summary-box\">${esc(c.executive_summary || 'No executive summary provided.')}</div>\n      <div class=\"metrics-grid\">${metricsHtml}</div>\n    </section>\n\n    <section class=\"section\">\n      <h2>Brand Direction</h2>\n      <p class=\"section-intro\">This section keeps the output aligned with a more recognizable Wayfair tone and gives the team a concrete audience to build for.</p>\n      ${brandVoiceHtml}\n      <div style=\"height:16px;\"></div>\n      ${personaHtml}\n    </section>\n\n    <section class=\"section\">\n      <h2>Data Foundation</h2>\n      <p class=\"section-intro\">Each insight below is grounded in one of the uploaded reports rather than placeholder examples.</p>\n      <div class=\"two-col\">\n        ${insightList(p2Insights, 'Project 2: Market Analysis')}\n        ${insightList(p3Insights, 'Project 3: Competitor Analysis')}\n      </div>\n    </section>\n\n    <section class=\"section\">\n      <h2>Strategic Positioning</h2>\n      <p class=\"section-intro\">How the content strategy should translate research into a shopper-facing Wayfair advantage.</p>\n      ${positioningHtml}\n    </section>\n\n    <section class=\"section\">\n      <h2>Content Pillars</h2>\n      <p class=\"section-intro\">These pillars turn the research into repeatable themes the brand can publish against.</p>\n      <div class=\"pillar-grid\">${pillarsHtml}</div>\n    </section>\n\n    <section class=\"section\">\n      <h2>Content Ideas</h2>\n      <p class=\"section-intro\">Each idea includes a clearer audience stage, channel focus, and source reference.</p>\n      <div class=\"idea-grid\">${ideasHtml}</div>\n    </section>\n\n    <section class=\"section\">\n      <h2>Social Captions</h2>\n      <p class=\"section-intro\">Platform-ready examples that stay closer to the recommended brand voice.</p>\n      <div class=\"social-grid\">${igHtml}${pinHtml}${fbHtml}${ttHtml}</div>\n    </section>\n\n    <section class=\"section\">\n      <h2>Campaign Concepts</h2>\n      <p class=\"section-intro\">Larger cross-channel ideas that package the strongest opportunities into strategic initiatives.</p>\n      ${campaignsHtml}\n    </section>\n\n    <section class=\"section\">\n      <h2>Email Subject Lines</h2>\n      <p class=\"section-intro\">Suggested subject lines with a short rationale for why each angle works.</p>\n      <div class=\"email-stack\">${emailsHtml}</div>\n    </section>\n\n    <section class=\"section\">\n      <h2>Competitive Content Angles</h2>\n      <p class=\"section-intro\">How Wayfair can publish against gaps surfaced in the competitor analysis.</p>\n      ${anglesHtml}\n    </section>\n\n    <section class=\"section\">\n      <h2>30-60 Day Rollout Plan</h2>\n      <p class=\"section-intro\">A simple execution path so the output feels buildable, not just inspirational.</p>\n      <div class=\"pillar-grid\">${rolloutHtml}</div>\n    </section>\n\n    <section class=\"section\">\n      <h2>Recommended Priorities</h2>\n      <p class=\"section-intro\">Suggested order of operations for the team.</p>\n      ${prioritiesHtml}\n    </section>\n\n    <section class=\"section\">\n      <h2>Quality Checks</h2>\n      <p class=\"section-intro\">A final self-check for trustworthiness, brand fit, and usefulness.</p>\n      ${qualityHtml}\n    </section>\n\n    <footer class=\"footer\">\n      <div class=\"eyebrow\" style=\"color: rgba(255,255,255,0.72);\">Generated from uploaded Project 2 and Project 3 reports</div>\n      <h3>Wayfair AI Insights & Content Agent</h3>\n      <p>Category: ${esc(category)}${focus ? ' | Focus: ' + esc(focus) : ''}</p>\n      <p>Parse status: ${esc(parseMeta.status || 'ok')} ${parseMeta.status !== 'ok' ? '\u2014 review before submission' : '\u2014 ready for review'}</p>\n    </footer>\n  </div>\n</body>\n</html>`;\n\nreturn [{\n  json: {\n    html,\n    category,\n    focus,\n    parse_meta: parseMeta\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        32
+      ],
+      "id": "fe712639-4522-42b6-bae4-5afddcb3ea61",
+      "name": "Build HTML"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $input.first().json.html;\nconst cat = $input.first().json.category || 'Area Rug';\nconst ts = new Date().toISOString().split('T')[0];\nconst fileName = `Wayfair_${cat.replace(/\\s+/g, '_')}_Content_Strategy_${ts}.html`;\n\nreturn [{\n  json: { html, fileName },\n  binary: {\n    data: {\n      data: Buffer.from(html).toString('base64'),\n      mimeType: 'text/html',\n      fileName: fileName\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        32
+      ],
+      "id": "179943ab-49c9-4c64-bccb-98bfa1682168",
+      "name": "Download"
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.html }}"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        32
+      ],
+      "id": "ef47dd82-2bf8-4ea5-8b34-157df4a6e745",
+      "name": "Preview"
+    },
+    {
+      "parameters": {
+        "content": "## Project 4 v4 - ENHANCED\n\n**New enhancements included:**\n\u2705 Wayfair-specific brand voice guardrails  \n\u2705 Primary audience persona section  \n\u2705 Strategic positioning section  \n\u2705 3 content pillars added  \n\u2705 30-60 day rollout plan added  \n\u2705 Source labels on metrics and insights  \n\u2705 Safer JSON parser (no fake fallback data)  \n\u2705 Visible parse warning when output breaks  \n\u2705 More execution-ready HTML report\n",
+        "height": 300,
+        "width": 280
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        256
+      ],
+      "id": "f45b81fc-8902-408a-a985-2de292303e64",
+      "name": "Notes"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        400,
+        224
+      ],
+      "id": "b1b841b7-07f4-40e4-84dc-7c877e153f75",
+      "name": "Google Gemini Chat Model"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Upload Form": {
+      "main": [
+        [
+          {
+            "node": "Extract Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Files": {
+      "main": [
+        [
+          {
+            "node": "AI Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Content": {
+      "main": [
+        [
+          {
+            "node": "Parse Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Content": {
+      "main": [
+        [
+          {
+            "node": "Build HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML": {
+      "main": [
+        [
+          {
+            "node": "Download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download": {
+      "main": [
+        [
+          {
+            "node": "Preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Content",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d67aca0a-5c20-4f09-81aa-6f1c78b42942",
+  "id": "G2sokmwYGNaxlk-LvuOL3",
+  "tags": []
+}
